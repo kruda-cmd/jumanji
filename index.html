@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Джуманджи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&amp;display=swap⊂=cyrillic" rel="stylesheet">
+<style>
+:root{--night:#0f2a1c;--moss:#1d4430;--parch:#efe0bd;--ink:#2b1d0d;--ember:#e4572e;--gold:#f0b429;--leaf:#6bbf59}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Unbounded',system-ui,sans-serif;color:var(--parch);background:radial-gradient(ellipse at 15% 0,#2f6044 0,var(--night) 62%) fixed;padding:16px}
+#app{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(1.6rem,6vw,3.3rem);margin:.2em 0;letter-spacing:.02em;font-weight:800;text-align:center;color:var(--gold);text-shadow:0 4px 0 #6b3e0a}
+p.sub{text-align:center;max-width:56ch;margin:0 auto 1.2em;line-height:1.6;font-size:.9rem}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:.7em 1.2em;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #8a6210}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6210}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ok{background:var(--leaf);box-shadow:0 4px 0 #3c7a2e}
+button.bad{background:var(--ember);color:#fff;box-shadow:0 4px 0 #8c2a10}
+button.ghost{background:transparent;color:var(--parch);box-shadow:none;border:2px solid #ffffff44}
+textarea{width:100%;min-height:130px;border-radius:10px;border:2px solid var(--gold);background:var(--parch);color:var(--ink);font:inherit;padding:12px}
+.setup{max-width:520px;margin:0 auto}
+.setup button{margin-top:12px;width:100%;font-size:1.2rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hearts{font-size:1.7rem;letter-spacing:.1em}
+.map{background:var(--parch);color:var(--ink);border-radius:16px;padding:18px;margin:14px 0;display:grid;grid-template-columns:repeat(var(--c,10),1fr);gap:6px;box-shadow:inset 0 0 0 4px #c9a96a}
+.cell{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(.9rem,2.4vw,1.5rem);background:#e0cd9f;border:2px dashed #a58849;position:relative}
+.cell.here{background:var(--gold);border:3px solid var(--ink);transform:scale(1.18);z-index:1}
+.cell.past{opacity:.45}
+.cell .tok{position:absolute;top:-14px;right:-8px;font-size:1.5em}
+.panel{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.who{background:#00000040;border-radius:14px;padding:14px 18px}
+.who b{font-size:1.05rem}
+.who small{display:block;opacity:.85;margin-top:4px}
+.die{width:84px;height:84px;border-radius:16px;background:var(--parch);color:var(--ink);display:grid;place-items:center;font-size:2.8rem;font-weight:700;box-shadow:0 6px 0 #a58849;margin:0 auto 10px}
+.roll{text-align:center}
+.team{margin-top:12px;font-size:.95rem;opacity:.9}
+.veil{position:fixed;inset:0;z-index:100;background:#000000b3;display:grid;place-items:center;padding:16px}
+.card{background:var(--parch);color:var(--ink);max-width:560px;width:100%;border-radius:18px;padding:26px;border:6px solid var(--gold);text-align:center}
+.card h2{margin:0 0 6px;font-size:1.1rem}
+.card .txt{font-size:1.02rem;line-height:1.55;margin:14px 0}
+.card .tm{font-size:2.6rem;font-weight:700;margin:6px 0}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.end{text-align:center;padding-top:6vh}
+.end .big{font-size:clamp(2rem,9vw,5.2rem);color:var(--gold);font-weight:800;line-height:1.1;overflow-wrap:anywhere;text-shadow:0 6px 0 #6b3e0a;animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-1deg)}75%{transform:translateX(8px) rotate(1deg)}}
+@keyframes closein{to{box-shadow:inset 0 0 18vw 9vw #000}}
+.modes{display:flex;gap:12px;flex-wrap:wrap}.modes button{flex:1;min-width:200px;margin-top:0}
+.setup.wide{max-width:900px}
+.hero{padding-top:8vh}
+.modes.low{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);flex-direction:column;gap:14px;width:min(420px,88vw)}
+.modes.low button{flex:none;width:100%;min-width:0;font-size:1.05rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.tbox{border:3px solid;border-radius:12px;padding:10px;background:#00000050}
+.tbox input{width:100%;font:inherit;font-weight:800;padding:8px;border-radius:8px;border:0;margin-bottom:8px;background:var(--parch);color:var(--ink)}
+.tbox textarea{min-height:110px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tchip{border:3px solid;border-radius:10px;padding:6px 10px;background:#00000050;font-size:.8rem}
+.tchip.cur{background:#ffffff26;transform:scale(1.04)}.tchip.out{opacity:.4;text-decoration:line-through}
+.cell .tok{display:flex;white-space:nowrap}
+.snd{position:fixed;right:14px;bottom:14px;z-index:300;background:#000000b3;color:var(--parch);border:2px solid #ffffff55;box-shadow:none;border-radius:999px;padding:.6em 1em;font-size:.8rem;max-width:min(92vw,560px)}
+.vbg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;border:0;z-index:-1;filter:brightness(.65)}
+.vbg.yt{inset:auto;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);pointer-events:none}
+.end{position:relative;text-shadow:0 2px 8px #000}
+.rain{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.rain span{position:absolute;top:-10vh;animation:fall linear infinite}
+body.lost::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 #000;animation:closein 3s ease-out forwards}
+.end.lose .big{color:var(--ember);text-shadow:0 6px 0 #3a0f06;animation:shake .6s 3}
+@media(max-width:600px){.map{grid-template-columns:repeat(8,1fr)}.panel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.end .big,.end.lose .big{animation:none}.rain,body.lost::after{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+const CONFIG = { API_URL: "" };
+
+const SHEET_ID = "19knVQ7Z0KZua6nJMdtHZ8g1xUIh1xWCeGKR-ebLuvq4";
+const SNAP = {"settings":{"title":"ДЖУМАНДЖІ","intro":"Гра почалась, зупинити її не можна. Уся команда проти джунглів: дійдіть до фінішу й крикніть «Джуманджі!», поки не закінчились життя.","lives":"1","cells":"0","rounds":"2","dice_max":"3","bg_start":"bg_start.png","bg_game":"","bg_win":"","bg_lose":"","video_win":"https://youtu.be/8GOKLdzpkZo","video_lose":"https://youtu.be/rc_V9jmFUKw","music":"music.mp3","music_volume":"65","team_lives":"4","team_turns":"8"},"players":[],"avatars":[["🦁","Лев-Стратег","Переговори","Дедлайни"],["🦉","Сова-Аналітик","Цифри та факти","Рішення без даних"],["🐒","Мавпа-Спринтер","Швидкість","Довгі інструкції"],["🐘","Слон-Памʼять","Памʼять","Зміни планів в останню хвилину"],["🦜","Папуга-Комунікатор","Красномовство","Тиша"],["🐆","Леопард-Тінь","Непомітність","Виступи на публіку"],["🦎","Хамелеон-Адаптер","Адаптація","Вибір одного плану"],["🐊","Крокодил-Терплячий","Терпіння","Мітинги о 8 ранку"],["🦒","Жираф-Огляд","Бачить картину цілком","Дрібні деталі"],["🦥","Лінивець-Дзен","Спокій у будь-якій ситуації","Швидкі рішення"],["🐯","Тигр-Лідер","Ініціатива","Делегування"],["🦩","Фламінго-Баланс","Баланс роботи й відпочинку","Понеділки"],["🦧","Орангутан-Майстер","Майстер на всі руки","Просити про допомогу"],["🐜","Мураха-Трудівник","Працездатність","Відпустка"],["🦅","Орел-Фокус","Фокус","Багатозадачність"],["🐢","Черепаха-Надійна","Надійність","Поспіх"],["🐍","Змій-Мудрець","Мудрі поради","Коротко й по суті"],["🦛","Бегемот-Витривалий","Витривалість","Ранкові підйоми"],["🐸","Жаба-Стрибунець","Гнучкість у змінах","Нудна рутина"],["🦚","Павич-Презентер","Презентації","Скромність"]],"events":[["challenge","Покажи в камеру найближчий предмет і вигадай йому легенду.","30",""],["challenge","Розкажи про свій ранок голосом коментатора з документалки про дику природу.","30",""],["challenge","Без слів зобрази тварину джунглів. Команда відгадує.","30",""],["challenge","Опиши свою роботу так, ніби це експедиція в джунглі.","30",""],["challenge","Склади гасло експедиції зі слів «кава», «дедлайн» і «ліана».","30",""],["challenge","Назви 5 речей навколо тебе зеленого кольору.","20",""],["challenge","Покажи предмет зі свого столу й поясни, чому без нього експедиція провалиться.","30",""],["challenge","Опиши свій улюблений робочий інструмент як магічний артефакт.","30",""],["challenge","Покажи без слів три емоції: страх, подив, радість.","20",""],["challenge","Розкажи найсмішніший випадок з онлайн-зустрічі за 30 секунд.","30",""],["challenge","Вигадай назву нової тварини з двох слів зі словника вашого відділу.","20",""],["challenge","Назви три речі, які взяв би в джунглі, і одну, яку точно залишив би.","30",""],["challenge","Скажи робочий термін (наприклад «синк») з драматичною інтонацією Тарзана.","15",""],["challenge","Опиши свій день одним реченням, де всі слова починаються на одну літеру.","30",""],["challenge","Назви свою команду-експедицію одним словом і поясни чому.","20",""],["challenge","Зроби комплімент колезі за списком учасників у стилі путівника по джунглях.","30",""],["danger","🐘 Слон у кімнаті! Поясни за 20 секунд, як непомітно вийти з Zoom.","20",""],["danger","🐍 Змія! Назви 5 слів без літери «а» за 15 секунд.","15",""],["danger","🦏 Носоріг мчить! Назви 7 тварин за 15 секунд.","15",""],["danger","🕷 Павуки! Говори 20 секунд, не вживаючи слів «так» і «ні».","20",""],["danger","🌋 Виверження! Скажи скоромовку без помилок за 15 секунд.","15",""],["danger","🐆 Леопард крадеться! Не кліпай 15 секунд, дивлячись у камеру.","15",""],["danger","🌊 Повінь! Назви 8 країн за 20 секунд.","20",""],["danger","🦂 Скорпіон! Порахуй від 30 до 1 через три за 15 секунд.","15",""],["danger","🐒 Мавпи вкрали голос! Розкажи про свій тиждень жестами, без слів.","20",""],["danger","🔥 Пожежа! Назви 5 речей, які врятував би з офісу, за 15 секунд.","15",""],["danger","🐊 Крокодил! Склади речення з 7 слів, де кожне починається на «К».","20",""],["danger","⛈ Гроза! Розкажи про свою роботу 20 секунд без слів «я» і «мій».","20",""],["team","Команда: у чат — слова, що асоціюються з джунглями. Треба 15 за хвилину.","60",""],["team","Команда, загадка: «Чим більше з нього береш, тим більшим воно стає. Що це?»","60",""],["team","Команда: ланцюжок слів — кожне починається на останню літеру попереднього. 10 слів поспіль.","60",""],["team","Команда: усі за 30 секунд показують у камеру щось зелене.","30",""],["team","Команда: придумайте назву племені та бойовий клич.","60",""],["team","Команда: по черзі називайте тварин без повторів. Мета: 12.","60",""],["team","Команда: усі одночасно пишуть у чат одне слово про цю гру. Два збіги й більше означають успіх.","30",""],["team","Команда: усі разом видайте звук джунглів на 3 секунди.","30",""],["team","Команда: ланцюжок асоціацій від слова «джунглі», 10 слів поспіль.","60",""],["team","Команда: домовтесь за хвилину, який предмет врятує експедицію, і покажіть його в камеру.","60",""],["team","Команда: кожен пише в чат факт про себе, який ніхто не знає. Ведучий читає три, команда вгадує авторів.","60",""],["team","Команда, загадка: «Без рук, без ніг, а ворота відчиняє. Що це?»","60",""],["bonus","💚 Знайдено цілющу рослину: +1 життя.","0","life"],["bonus","🍌 Банановий привал: +1 життя.","0","life"],["bonus","🥥 Кокосовий привал: +1 життя.","0","life"],["bonus","🌴 Знайшли оазу: +1 життя.","0","life"],["bonus","🧭 Компас показав скорочений шлях: +1 клітинка вперед.","0","move"],["bonus","🛶 Річка винесла вас уперед: +1 клітинка.","0","move"],["bonus","🦜 Папуга підказав дорогу: +1 клітинка.","0","move"],["bonus","🌉 Місток через ущелину: +1 клітинка.","0","move"],["duel","Хто швидше назве 5 тварин на одну літеру?","20",""],["duel","Хто краще зобразить орангутана без слів? Суддя — ведучий.","20",""],["duel","Хто швидше назве 7 країн? Лише по одному слову.","20",""],["duel","Скоромовка «Шла Саша по шосе і сосала сушку»: хто без помилок і швидше?","15",""],["duel","Хто довше не кліпатиме, дивлячись у камеру?","20",""],["duel","Хто першим знайде в кімнаті щось зелене й покаже в камеру?","15",""],["duel","Розкажіть історію про джунглі за 20 секунд кожен. Ведучий обирає кращу.","40",""],["duel","Хто швидше порахує від 50 до 1 через 7?","20",""],["sabotage","🕷 Павучий дощ! Зобразіть павука так, щоб команда відгадала. Вдалось: суперник втрачає життя.","30","life"],["sabotage","🐍 Змії на стежці! Назвіть 5 слів на «З» за 15 секунд. Вдалось: суперник втрачає життя.","15","life"],["sabotage","🌿 Ліани! Усією командою за 20 секунд покажіть «ліану» руками. Вдалось: суперника відкинуто на 2 клітинки.","20","back"],["sabotage","🌋 Виверження! Скажіть хором «Джуманджі» тричі без помилки. Вдалось: суперника відкинуто на 2 клітинки.","15","back"],["sabotage","🦂 Скорпіони! Назвіть 6 тварин на одну літеру за 15 секунд. Вдалось: суперник втрачає життя.","15","life"],["sabotage","🌊 Повінь! Усі за 15 секунд показують у камеру щось синє. Вдалось: суперника відкинуто на 2 клітинки.","15","back"],["challenge","Покажи в камеру свій «артефакт сили» (будь-який предмет поруч) і розкажи, яку силу він дає.","30",""],["challenge","Розкажи, як би ти вижив у джунглях, маючи лише каву, ноутбук і мачете: по одному реченню на кожен предмет.","30",""],["challenge","Придумай рекламне гасло для ліани як для офісного інструмента, що підвищує продуктивність.","30",""],["challenge","Опиши свій улюблений день тижня як місцевість у джунглях: що там росте і хто там живе?","30",""],["challenge","Зобрази голосом три звуки джунглів. Команда відгадує тварин.","20",""],["challenge","Назви три навички, які допомогли б вижити в джунглях, і яка з них у тебе вже є на роботі.","30",""],["danger","🐜 Мурашки! Назви 8 слів на літеру «м» за 20 секунд.","20",""],["danger","🌴 Пальма падає! Поясни за 20 секунд, чому ти найкращий лідер експедиції, не вживаючи слів «я» і «мене».","20",""],["danger","🦜 Папуга повторює! Скажи без помилок: «Тридцять три кораблі лавірували, лавірували, та не вилавірували».","15",""],["danger","🌫 Туман! Назви 6 міст України за 15 секунд.","15",""],["team","Команда: напишіть у чат 10 речей, які взяли б в експедицію. Усі слова різні.","45",""],["team","Команда: кожен показує в камеру жестом свою тварину-аватара, решта вгадують.","60",""],["team","Команда, загадка: «Що можна побачити із закритими очима?»","45",""],["team","Команда: складіть спільну історію про експедицію, кожен додає по одному слову по колу.","60",""],["duel","Хто швидше назве 5 професій на літеру «к»?","20",""],["duel","Хто краще імітує звук слона? Суддя: ведучий.","15",""],["duel","Хто смішніше розповість жарт за 20 секунд? Суддя: ведучий.","20",""],["sabotage","🦍 Горили б’ють у барабани! Усією командою відбийте руками по столу ритм «раз-два-три» 20 секунд і не збийтеся. Вдалось: суперник втрачає життя.","20","life"],["sabotage","🌪 Буря! Назвіть 7 слів на літеру «б» за 20 секунд. Вдалось: суперника відкинуто на 2 клітинки.","20","back"],["sabotage","🐘 Стадо слонів! Усі разом без слів зобразіть слона. Вдалось: суперник втрачає життя.","15","life"]]};
+/* Перетворює запасну копію або рядки таблиці на формат, який розуміє norm() */
+function toRaw(settings, players, avatars, events) {
+  const fix = u => /drive\.google\.com\/file\/d\//.test(String(u)) ? 'music.mp3' : u;   // Диск не дає грати музику з чужих сайтів
+  const s = Object.assign({}, settings); s.music = fix(s.music);
+  return { settings: s, players,
+    avatars: avatars.map(a => ({ emoji: a[0], name: a[1], strength: a[2], weakness: a[3] })),
+    events: events.map(e => ({ type: e[0], text: e[1], timer_sec: e[2], effect: e[3] || '' })) };
+}
+/* Простий розбір CSV з таблиці */
+function csv(t) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+async function tab(name) {
+  const r = await fetch('https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(name), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const t = await r.text();
+  if (t.trim().startsWith('<')) throw new Error('таблиця закрита');
+  return csv(t).slice(1).filter(x => x.some(Boolean));
+}
+async function loadSheet() {
+  const [st, pl, av, ev] = await Promise.all(['Settings', 'Players', 'Avatars', 'Events'].map(tab));
+  const settings = {}; st.forEach(r => { if (r[0]) settings[r[0].trim()] = r[1]; });
+  if (!av.length || !ev.length) throw new Error('порожня таблиця');
+  return toRaw(settings, pl.map(r => r[0]).filter(Boolean), av, ev);
+}
+
+
+const DEF = {
+  settings: { lives: 7, cells: 0, rounds: 2, dice: 3, title: 'ДЖУМАНДЖІ', bg_start: '', bg_game: '', bg_win: '', bg_lose: '', video_win: '', video_lose: '', music: '', music_volume: 35, team_lives: 4, team_turns: 8,
+    intro: 'Гра почалась, зупинити її не можна. Уся команда проти джунглів: дійдіть до фінішу й крикніть «Джуманджі!», поки не закінчились життя.' },
+  players: [],
+  avatars: [['🦁','Лев-Стратег','Переговори','Дедлайни'],['🦉','Сова-Аналітик','Цифри','Рішення без даних']],
+  events: [['challenge','Покажи в камеру предмет і вигадай йому легенду.',30,''],['danger','🐍 Назви 5 тварин за 15 секунд.',15,''],
+    ['team','Команда: напишіть у чат 10 слів про джунглі.',60,''],['bonus','💚 Цілюща рослина: +1 життя.',0,'life'],
+    ['duel','Хто швидше назве 5 тварин на одну літеру?',20,''],['sabotage','🕷 Зобрази павука так, щоб команда відгадала. Вдалось: суперник втрачає життя.',30,'life']]
+};
+const ICON = {start:'🏕',finish:'🏆',challenge:'🎲',danger:'☠️',team:'🤝',bonus:'💚',duel:'⚔️',sabotage:'🕸'};
+const NAME = {challenge:'Челендж',danger:'Небезпека!',team:'Командне завдання',bonus:'Бонус',duel:'Дуель!',sabotage:'Диверсія!'};
+const $ = id => document.getElementById(id);
+const app = $('app');
+let D = DEF, S = null, mute = false, AC, tick;
+
+ 
+function hit(t, f) {
+  if (mute) return;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + t;
+  o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(40, n + .25);
+  g.gain.setValueAtTime(.9, n); g.gain.exponentialRampToValueAtTime(.001, n + .3);
+  o.connect(g).connect(AC.destination); o.start(n); o.stop(n + .3);
+}
+const drums = () => [0, .18, .36, .54, .72].forEach((t, i) => hit(t, i % 2 ? 90 : 130));
+
+function norm(r) {
+  const x = r.settings || {};
+  return {
+    settings: { lives: +x.lives || 7, cells: +x.cells || 0, rounds: +x.rounds || 2, dice: +x.dice_max || 3,
+      title: x.title || DEF.settings.title, intro: x.intro || DEF.settings.intro,
+      bg_start: x.bg_start || '', bg_game: x.bg_game || '', bg_win: x.bg_win || '', bg_lose: x.bg_lose || '',
+      video_win: x.video_win || '', video_lose: x.video_lose || '',
+      music: x.music || '', music_volume: +x.music_volume || 35,
+      team_lives: +x.team_lives || 4, team_turns: +x.team_turns || 8 },
+    players: (r.players || []).filter(Boolean),
+    avatars: r.avatars.map(a => [a.emoji, a.name, a.strength, a.weakness]),
+    events: r.events.map(e => [e.type, e.text, +e.timer_sec || 0, e.effect || ''])
+  };
+}
+function setBg(u) {
+  document.body.style.background = u ? `linear-gradient(rgba(15,42,28,.5),rgba(15,42,28,.5)),url("${u}") center/cover fixed` : '';
+}
+function showVideo(u) {
+  document.querySelectorAll('.vbg').forEach(e => e.remove());
+  u = String(u || '').trim();
+  if (!u) return;
+  const ym = u.match(new RegExp('(?:youtu\\.be/|v=|shorts/|embed/)([\\w-]{11})'));
+  if (ym) {
+    const f = document.createElement('iframe');
+    f.className = 'vbg yt'; f.allow = 'autoplay; encrypted-media';
+    f.src = 'https:/' + '/www.youtube-nocookie.com/embed/' + ym[1] + '?autoplay=1&mute=1&loop=1&controls=0&playsinline=1&rel=0&playlist=' + ym[1];
+    document.body.prepend(f);
+    return;
+  }
+  const k = u.indexOf('/file/d/');
+  const id = k > -1 ? u.slice(k + 8).split('/')[0].split('?')[0] : '';
+  const host = k > -1 ? u.slice(0, k) : '';
+  const v = document.createElement('video');
+  v.className = 'vbg';
+  v.src = id ? host + '/uc?export=download&id=' + id : u;
+  v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+  v.onerror = () => {
+    if (!id) return;
+    const f = document.createElement('iframe');
+    f.className = 'vbg'; f.allow = 'autoplay';
+    f.src = host + '/file/d/' + id + '/preview';
+    v.replaceWith(f);
+  };
+  document.body.prepend(v);
+  v.play().catch(() => {});
+}
+function rain(list, n) {
+  const b = document.createElement('div'); b.className = 'rain';
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('span'); e.textContent = list[i % list.length];
+    e.style.cssText = `left:${Math.random() * 100}%;animation-duration:${3 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s;font-size:${1.2 + Math.random() * 2}rem`;
+    b.appendChild(e);
+  }
+  document.body.appendChild(b);
+}
+function fail(e) {
+  app.innerHTML = '<pre style="white-space:pre-wrap;background:#000a;padding:16px;border-radius:10px">Помилка: ' + (e && e.message || e) + '</pre>';
+}
+let music = null, mStarted = false, mFail = false, mMsg = '';
+function musicUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  const a = u.indexOf('suno.com/song/');
+  if (a > -1) return 'https:/' + '/cdn1.suno.ai/' + u.slice(a + 14).split('?')[0].split('#')[0].split('/')[0] + '.mp3';
+  const k = u.indexOf('/file/d/');
+  if (k > -1) return u.slice(0, k) + '/uc?export=download&id=' + u.slice(k + 8).split('/')[0].split('?')[0];
+  return u;
+}
+function sndBtn() {
+  const b = $('snd');
+  b.textContent = mFail ? '⚠️ Музика: ' + (mMsg || 'недоступна')
+    : (music && !mStarted) ? '🎵 Увімкнути музику'
+    : (mute ? '🔇 Звук вимкнено' : '🔊 Звук увімкнено') + (music ? '' : ' · музику не задано в Settings');
+}
+function startMusic() {
+  if (!music || mStarted || mFail) return;
+  mStarted = true; mute = false; music.muted = false;
+  if (music.getAttribute('src')) music.play().catch(() => { mStarted = false; sndBtn(); });
+  sndBtn();
+}
+function initMusic() {
+  const raw = String(D.settings.music || '').trim(), u = musicUrl(raw);
+  if (!u || music) return sndBtn();
+  music = new Audio(); music.loop = true; music.preload = 'auto';
+  music.volume = Math.min(1, Math.max(0, D.settings.music_volume / 100));
+  music.onerror = () => { mFail = true; mMsg = 'файл не відтворюється'; sndBtn(); };
+  if (raw.indexOf('/file/d/') > -1 && window.google && google.script && google.script.run) {
+    
+    google.script.run.withSuccessHandler(r => {
+      if (!r || r.error) { mFail = true; mMsg = (r && r.error) || 'порожня відповідь сервера'; return sndBtn(); }
+      const bin = atob(r.data), a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      music.src = URL.createObjectURL(new Blob([a], { type: r.mime }));
+      if (mStarted) music.play().catch(() => {});
+      sndBtn();
+    }).withFailureHandler(e => { mFail = true; mMsg = String((e && e.message) || e).slice(0, 80); sndBtn(); }).getMusic();
+  } else { music.src = u; }
+  sndBtn();
+}
+(function () {
+  const b = document.createElement('button');
+  b.id = 'snd'; b.className = 'snd';
+  b.onclick = () => {
+    if (music && !mStarted && !mFail) return startMusic();
+    mute = !mute; if (music) music.muted = mute; sndBtn();
+  };
+  document.body.appendChild(b);
+  addEventListener('pointerdown', ev => {
+    if (ev.target.closest && ev.target.closest('#snd')) return;
+    if (!mute) startMusic();
+  });
+})();
+function safeSetup() { initMusic(); try { setup(); } catch (e) { fail(e); } }
+function warn(m) {
+  let w = $('warn');
+  if (!w) { w = document.createElement('div'); w.id = 'warn'; w.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:400;background:#e4572e;color:#fff;font:700 12px/1.4 Arial,sans-serif;padding:6px 12px;text-align:center'; document.body.appendChild(w); }
+  w.textContent = '⚠️ ' + m;
+}
+window.addEventListener('error', ev => { if (!app.innerHTML.trim() || app.querySelector('.loading')) fail(ev.message); });
+let loaded = false, loadTries = 0;
+async function load() {
+  app.innerHTML = '<p class="sub loading" style="margin-top:22vh">⏳ Завантажуємо гру…</p>';
+  if (window.google && google.script && google.script.run) {
+    
+    const ask = () => google.script.run
+      .withSuccessHandler(r => {
+        loaded = true;
+        try { D = norm(r); } catch (e) { console.warn(e); warn('Дані з таблиці прочитано з помилкою, працює вбудований набір'); }
+        if (!S) safeSetup(); else initMusic();
+      })
+      .withFailureHandler(e => {
+        console.warn(e);
+        if (++loadTries < 3) return setTimeout(ask, 1500);
+        if (!S && !loaded) { warn('Не вдалося завантажити таблицю (' + String((e && e.message) || e).slice(0, 60) + '), працює вбудований набір'); safeSetup(); }
+      })
+      .getData();
+    ask();
+    setTimeout(() => { if (!loaded && !S && app.querySelector('.loading')) { warn('Таблиця відповідає повільно: оновіть сторінку'); safeSetup(); } }, 30000);
+    return;
+  }
+  try { D = norm(await loadSheet()); }
+  catch (e) { console.warn('Таблиця недоступна, працює запасна копія:', e.message); D = norm(toRaw(SNAP.settings, SNAP.players, SNAP.avatars, SNAP.events)); }
+  safeSetup();
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const TEAMS = [['🦁', 'Леви', '#e8b44a'], ['🐆', 'Леопарди', '#e4572e'], ['🐊', 'Крокодили', '#6bbf59']];
+let tdraft = [];
+
+function reset() {
+  document.querySelectorAll('.rain').forEach(e => e.remove());
+  document.body.classList.remove('lost'); setBg(D.settings.bg_start); showVideo('');
+}
+function setup() {
+  reset(); tdraft = [];
+  app.innerHTML = `<div class="hero"><h1>${D.settings.title}</h1><p class="sub">${D.settings.intro}</p></div>
+  <div class="modes low"><button id="m1">🌴 Разом проти джунглів</button><button id="m2">⚔️ Змагання команд</button></div>`;
+  $('m1').onclick = setupCoop; $('m2').onclick = () => setupTeams(2);
+}
+
+function setupCoop() {
+  app.innerHTML = `<h1>${D.settings.title}</h1><p class="sub">${D.settings.intro}</p>
+  <div class="setup"><label for="names">Ніки гравців (через кому або з нового рядка)</label>
+  <textarea id="names" placeholder="Nanook, Tsybulya, Kapkkan">${D.players.join('\n')}</textarea>
+  <button id="go">Почати гру</button><button class="ghost" id="back">← Назад</button></div>`;
+  $('go').onclick = startCoop; $('back').onclick = setup;
+}
+
+function setupTeams(n) {
+  document.querySelectorAll('.tbox').forEach((b, i) => { tdraft[i] = { n: $('tn' + i).value, p: $('tp' + i).value }; });
+  const box = i => { const d = tdraft[i] || {};
+    return `<div class="tbox" style="border-color:${TEAMS[i][2]}"><input id="tn${i}" value="${d.n || TEAMS[i][1]}" aria-label="Назва команди ${i + 1}">
+    <textarea id="tp${i}" placeholder="Ніки гравців (2–10), через кому або з нового рядка">${d.p || ''}</textarea></div>`; };
+  app.innerHTML = `<h1>${D.settings.title}</h1><p class="sub">Змагання команд: перша команда, що дійде до фіналу, перемагає. Команда без життів вибуває.</p>
+  <div class="setup wide"><div class="modes"><button class="${n === 2 ? '' : 'ghost'}" id="n2">2 команди</button><button class="${n === 3 ? '' : 'ghost'}" id="n3">3 команди</button></div>
+  <div class="tgrid">${[...Array(n).keys()].map(box).join('')}</div>
+  <button id="go">Почати гру</button><button class="ghost" id="back">← Назад</button></div>`;
+  $('n2').onclick = () => setupTeams(2); $('n3').onclick = () => setupTeams(3);
+  $('go').onclick = startTeams; $('back').onclick = setup;
+}
+
+function makeCells(total, types) {
+  const c = ['start'];
+  for (let i = 1; i < total - 1; i++) c.push(types[Math.floor(Math.random() * types.length)]);
+  c.push('finish'); return c;
+}
+
+function startCoop() {
+  const names = $('names').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+  if (!names.length) { $('names').focus(); return; }
+  const av = shuffle([...D.avatars]), q = D.settings;
+  const total = clamp(q.cells || Math.round(names.length * q.rounds * (q.dice + 1) / 2), 20, 90);
+  S = { mode: 'coop', players: names.map((n, i) => ({ n, a: av[i % av.length], used: false })), turn: 0, pos: 0,
+        lives: q.lives, max: q.lives, busy: false, seen: {},
+        cells: makeCells(total, ['challenge','challenge','danger','team','bonus','challenge','danger','team']) };
+  render();
+}
+
+function startTeams() {
+  const n = document.querySelectorAll('.tbox').length, q = D.settings, av = shuffle([...D.avatars]);
+  let ai = 0; const teams = [];
+  for (let i = 0; i < n; i++) {
+    const names = $('tp' + i).value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+    if (!names.length) { $('tp' + i).focus(); return; }
+    teams.push({ n: $('tn' + i).value.trim() || TEAMS[i][1], e: TEAMS[i][0], c: TEAMS[i][2],
+      players: names.map(x => ({ n: x, a: av[ai++ % av.length], used: false })), lives: q.team_lives, pos: 0, pi: 0, out: false });
+  }
+  const total = clamp(q.cells || Math.round(n * q.team_turns * (q.dice + 1) / 2), 20, 90);
+  S = { mode: 'teams', teams, t: 0, max: q.team_lives, busy: false, seen: {},
+        cells: makeCells(total, ['challenge','challenge','danger','team','bonus','duel','sabotage','challenge','danger','team']) };
+  loadTeam(); render();
+}
+function loadTeam() { const T = S.teams[S.t]; S.players = T.players; S.turn = T.pi; S.pos = T.pos; S.lives = T.lives; }
+const posOf = t => (S.mode === 'teams' && t === S.teams[S.t]) ? S.pos : t.pos;
+const livesOf = t => (t === S.teams[S.t]) ? S.lives : t.lives;
+
+function pick(type) {
+  const idx = D.events.map((e, i) => i).filter(i => D.events[i][0] === type);
+  if (!idx.length) return type === 'challenge' ? D.events[0] : pick('challenge');
+  const seen = S.seen[type] || [];
+  let free = idx.filter(i => !seen.includes(i));
+  if (!free.length) { S.seen[type] = []; free = idx; }
+  const i = free[Math.floor(Math.random() * free.length)];
+  (S.seen[type] = S.seen[type] || []).push(i);
+  return D.events[i];
+}
+
+function render() {
+  const T = S.mode === 'teams' ? S.teams[S.t] : null, p = S.players[S.turn], last = S.cells.length - 1; setBg(D.settings.bg_game);
+  const hearts = '❤️'.repeat(S.lives) + '🖤'.repeat(Math.max(0, S.max - S.lives));
+  const toks = i => T ? S.teams.filter(t => !t.out && posOf(t) === i).map(t => t.e).join('') : (i === S.pos ? '🧭' : '');
+  const bar = T ? `<div class="tbar">${S.teams.map(t => `<div class="tchip ${t === T ? 'cur' : ''} ${t.out ? 'out' : ''}" style="border-color:${t.c}">${t.e} <b>${t.n}</b> ${t.out ? '☠️' : '❤️'.repeat(livesOf(t))} <small>${posOf(t) + 1}/${S.cells.length}</small></div>`).join('')}</div>` : '';
+  app.innerHTML = `<div class="top"><h1 style="font-size:1.3rem;margin:0">ДЖУМАНДЖІ</h1>
+    ${T ? `<div>Хід: ${T.e} <b>${T.n}</b></div>` : ''}
+    <div class="hearts" aria-label="Життя: ${S.lives}">${hearts}</div>
+    </div>${bar}
+  <div class="map" style="--c:${S.cells.length > 40 ? 15 : S.cells.length > 24 ? 12 : 10}">${S.cells.map((c, i) => { const k = toks(i); return `<div class="cell ${i === S.pos ? 'here' : ''} ${i < S.pos ? 'past' : ''}">${ICON[c]}${k ? `<span class="tok">${k}</span>` : ''}</div>`; }).join('')}</div>
+  <div class="panel"><div class="who"><b>${p.a[0]} ${p.n}</b> — ${p.a[1]}
+    <small>Сила: ${p.a[2]}. Слабке місце: ${p.a[3]}.</small>
+    <small>${p.used ? 'Силу аватара вже використано' : '✨ Сила аватара ще є: врятує від одного провалу'}</small></div>
+  <div class="roll"><div class="die" id="die">🎲</div><button id="roll">Кинути кубик</button></div></div>
+  <div class="team">Клітинок до фіналу: ${last - S.pos}. ${T ? 'Команда' : 'Команда'}: ${S.players.map(x => x.a[0] + x.n).join(' · ')}</div>`;
+  $('roll').onclick = roll;
+}
+
+function roll() {
+  if (S.busy) return; S.busy = true; $('roll').disabled = true; drums();
+  let k = 0, v = 1;
+  const iv = setInterval(() => {
+    v = 1 + Math.floor(Math.random() * D.settings.dice); $('die').textContent = v;
+    if (++k > 10) { clearInterval(iv); S.pos = Math.min(S.pos + v, S.cells.length - 1); render(); $('die').textContent = v; setTimeout(land, 700); }
+  }, 80);
+}
+
+function land() {
+  const t = S.cells[S.pos];
+  if (t === 'finish') return win();
+  const ev = pick(t);
+  if (ev[0] === 'bonus') {
+    if (ev[3] === 'life') S.lives = Math.min(S.max, S.lives + 1);
+    if (ev[3] === 'move') S.pos = Math.min(S.pos + 1, S.cells.length - 1);
+  }
+  if (S.mode === 'teams' && ev[0] === 'duel') return duel(ev);
+  if (S.mode === 'teams' && ev[0] === 'sabotage') return sabotage(ev);
+  card(ev);
+}
+
+function modal(h, who, txt, sec, btns) {
+  const v = document.createElement('div'); v.className = 'veil'; v.setAttribute('role', 'dialog');
+  v.innerHTML = `<div class="card"><h2>${h}</h2><div>${who}</div><div class="txt">${txt}</div>
+    ${sec ? `<div class="tm" id="tm">${sec}</div><button class="ghost" id="tstart" style="color:var(--ink);border-color:var(--ink)">▶ Запустити таймер</button>` : ''}
+    <div class="row"></div></div>`;
+  document.body.appendChild(v);
+  if (sec) $('tstart').onclick = () => {
+    let s = sec; clearInterval(tick); hit(0, 120);
+    tick = setInterval(() => { s--; $('tm').textContent = s; if (s <= 0) { clearInterval(tick); drums(); } }, 1000);
+  };
+  btns.forEach(b => {
+    const e = document.createElement('button'); e.className = b[1]; e.textContent = b[0];
+    e.onclick = () => { clearInterval(tick); v.remove(); b[2](); };
+    v.querySelector('.row').appendChild(e);
+  });
+}
+const whoLine = p => (S.mode === 'teams' ? S.teams[S.t].e + ' ' + S.teams[S.t].n + ' · ' : '') + p.a[0] + ' ' + p.n;
+
+function card(ev) {
+  const p = S.players[S.turn], head = ICON[ev[0]] + ' ' + NAME[ev[0]];
+  if (ev[0] === 'bonus') {
+    render();
+    return modal(head, whoLine(p), ev[1], 0, [['Рухаємось далі', '', () => S.pos >= S.cells.length - 1 ? win() : nextTurn()]]);
+  }
+  const btns = [['✅ Виконано', 'ok', nextTurn], ['❌ Провалено', 'bad', loseLife]];
+  if (!p.used) btns.push(['✨ Сила аватара', '', () => { p.used = true; nextTurn(); }]);
+  modal(head, whoLine(p), ev[1], ev[2], btns);
+}
+
+function loseLife() {
+  S.lives--; hit(0, 70);
+  if (S.lives > 0) return nextTurn();
+  if (S.mode === 'teams') return elim(S.t);
+  lose();
+}
+
+function elim(j) {
+  const T = S.teams[j]; T.out = true; hit(0, 70);
+  const left = S.teams.filter(x => !x.out).length;
+  modal('🌿 Джунглі поглинули команду', '', `${T.e} <b>${T.n}</b> вибуває з гри.`, 0, [[left ? 'Далі' : 'Що далі?', '', () => left ? nextTurn() : lose()]]);
+}
+
+function duel(ev) {
+  const T = S.teams[S.t], rs = S.teams.filter((x, i) => i !== S.t && !x.out);
+  if (!rs.length) return nextTurn();
+  const R = rs[Math.floor(Math.random() * rs.length)], a = T.players[S.turn], b = R.players[R.pi % R.players.length];
+  R.pi = (R.pi + 1) % R.players.length;
+  const last = S.cells.length - 1;
+  const res = w => {
+    if (w === 1) { S.pos = Math.min(last - 1, S.pos + 2); R.pos = Math.max(0, R.pos - 2); }
+    if (w === 2) { R.pos = Math.min(last - 1, R.pos + 2); S.pos = Math.max(0, S.pos - 2); }
+    nextTurn();
+  };
+  modal('⚔️ Дуель!', `${T.e} ${a.a[0]} ${a.n} проти ${R.e} ${b.a[0]} ${b.n}`, ev[1], ev[2],
+    [['🏆 ' + T.n, 'ok', () => res(1)], ['🏆 ' + R.n, 'ok', () => res(2)], ['🤝 Нічия', '', () => res(0)]]);
+}
+
+function sabotage(ev) {
+  const T = S.teams[S.t], rs = S.teams.filter((x, i) => i !== S.t && !x.out);
+  if (!rs.length) return nextTurn();
+  const R = [...rs].sort((x, y) => y.pos - x.pos)[0], back = ev[3] === 'back';
+  const txt = `${ev[1]}<br><small>Ціль: ${R.e} ${R.n} (${back ? 'відкат на 2 клітинки' : 'втрата життя'})</small>`;
+  modal('🕸 Диверсія!', whoLine(T.players[S.turn]), txt, ev[2], [
+    ['✅ Диверсія вдалась', 'ok', () => {
+      if (back) { R.pos = Math.max(0, R.pos - 2); return nextTurn(); }
+      R.lives--; hit(0, 70);
+      R.lives > 0 ? nextTurn() : elim(S.teams.indexOf(R));
+    }],
+    ['❌ Не вдалась', 'bad', nextTurn]]);
+}
+
+function nextTurn() {
+  if (S.mode === 'teams') {
+    const T = S.teams[S.t]; T.pos = S.pos; T.lives = S.lives; T.pi = (S.turn + 1) % T.players.length;
+    do { S.t = (S.t + 1) % S.teams.length; } while (S.teams[S.t].out);
+    loadTeam();
+  } else S.turn = (S.turn + 1) % S.players.length;
+  S.busy = false; render();
+}
+
+function win() {
+  drums(); setTimeout(drums, 900); setBg(D.settings.bg_win || D.settings.bg_game); showVideo(D.settings.video_win);
+  rain(['🎉','🌟','🍌','🦜','✨','🏆','🐒'], 60);
+  const T = S.mode === 'teams' ? S.teams[S.t] : null;
+  const h2 = T ? `${T.e} Команда «${T.n}» першою пройшла джунглі! Життів лишилось: ${S.lives}` : `Команда пройшла джунглі! Життів лишилось: ${S.lives}`;
+  const rest = T ? `<p class="sub">${S.teams.filter(t => t !== T).map(t => `${t.e} ${t.n}: ${t.out ? 'вибула' : (posOf(t) + 1) + '/' + S.cells.length}`).join(' · ')}</p>` : '';
+  app.innerHTML = `<div class="end"><div class="big">ДЖУМАНДЖІ!</div><h2>${h2}</h2>${rest}
+  <p class="sub">Крикніть це разом у мікрофон. Гра завершена.</p><button id="again">Зіграти ще раз</button></div>`;
+  $('again').onclick = setup;
+}
+function lose() {
+  drums(); setBg(D.settings.bg_lose || D.settings.bg_game); showVideo(D.settings.video_lose); document.body.classList.add('lost');
+  rain(['🍂','🌿','🐍','🕷','🍃'], 40);
+  const h2 = S.mode === 'teams' ? 'Усі команди поглинуті джунглями' : `Життя закінчились на клітинці ${S.pos + 1} з ${S.cells.length}`;
+  app.innerHTML = `<div class="end lose"><div class="big">Джунглі перемогли</div><h2>${h2}</h2>
+  <p class="sub">Гра поглинула вас, але нова спроба вже чекає.</p><button id="again">Спробувати знову</button></div>`;
+  $('again').onclick = setup;
+}
+load();
+</script>
+</body>
+</html>
